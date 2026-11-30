@@ -86,12 +86,8 @@ finishers:
 The native suite checks that stock and shipped templates send multi-file mail once with both
 filenames, exact attachment bytes and unchanged list and scalar fields.
 
-A proposed core patch is available in [native/core-display-fix](native/core-display-fix/README.txt).
-Run `python native/run.py --test-core-display-fix` to compare it in a separate disposable
-site. This mode passes the same 185 checks while requiring stock multi-file plain/HTML
-rendering and attachment preservation to succeed. It also checks array and scalar
-field rendering. The patch is never installed by the extension; upstream review,
-core regression tests and a supported released fix are still needed.
+The proposed core patch in [native/core-display-fix](native/core-display-fix/README.txt) is superseded
+by the TYPO3 14.3.11 core fix and is kept for reference only; CI no longer runs it.
 
 A separate custom-template test verifies two attachments, exact binary bytes and
 filenames, disabled uploads and an empty collection. Stock templates pass for a

@@ -1,3 +1,7 @@
+Superseded: TYPO3 14.3.11 fixed multi-file email rendering in core (issue #111257,
+"Render multiple file uploads in form email finishers"), and 0.1.2 requires 14.3.12 or later.
+This patch targets the old 14.3.10 behaviour, is no longer run in CI and is kept for reference only.
+
 Proposed TYPO3 core display-value fix — test-only, not installed by this extension
 
 The stock14.3.10 RenderFormValueViewHelper (unchanged since 14.3.7) labels an ObjectStorage input as multi-value
