@@ -1,6 +1,7 @@
 # MailChannels Email API for TYPO3
 
-Alpha release (0.1.1). Try it on a staging site before switching production mail.
+Alpha release (0.1.2). Try it on a staging site before switching production mail.
+Email API documentation: https://docs.mailchannels.com/email-api/overview
 TER extension key: `mailchannels_email_api`. Composer package:
 `mailchannels/typo3-email-api`.
 
