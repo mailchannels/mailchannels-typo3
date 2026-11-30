@@ -11,7 +11,7 @@ This project is supported by the MailChannels team on a best-effort basis. The b
 
 If you are a MailChannels customer and have a problem with the operation of the MailChannels service, you can get support at https://support.mailchannels.com/
 
-Current bounds:TYPO3 core14.3.10 and PHP8.4 only. These narrow package constraints
+Current bounds:TYPO3 core14.3.12 or a later 14.3 patch release (validated on 14.3.12) and PHP8.4 only. These narrow package constraints
 match the available fixtures, not a completed supported-version/deployment matrix.
 The package requires Composer-managed Guzzle8/PSR7v3 and Symfony7.4 dependencies.
 Classic mode installation and TYPO3's legacy metadata deprecation need review;

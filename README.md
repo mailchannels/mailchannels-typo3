@@ -9,7 +9,7 @@ checks configuration before ordinary core mail dispatch. It preserves supported
 recipient roles, plain/HTML bodies and attachments, uses verified HTTPS, and does
 not automatically retry or fall back to SMTP.
 
-Current validation is limited to TYPO3 14.3.10, PHP 8.4.26 and SQLite. See
+Current validation is limited to TYPO3 14.3.12, PHP 8.4.26 and SQLite. See
 [configuration and limitations](README.txt) before evaluating it.
 GPL-2.0-or-later; see [LICENSE](LICENSE).
 
