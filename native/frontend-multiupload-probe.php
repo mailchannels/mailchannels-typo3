@@ -6,6 +6,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Form\Security\HashScope;
 
 $mode = getenv('TYPO3_TEST_CORE_DISPLAY_FIX') === '1' ? 'proposed-core-fix' : 'stock';
+// TYPO3 14.3.11 fixed stock multi-file email rendering (core issue #111257).
+$coreFixed = version_compare((new \TYPO3\CMS\Core\Information\Typo3Version())->getVersion(), '14.3.11', '>=');
 $pool = $container->get(ConnectionPool::class);
 $template = $pool->getConnectionForTable('sys_template');
 $beforeTemplate = $template->select(['uid', 'config'], 'sys_template',
@@ -257,7 +259,7 @@ try {
         && $correction['request_cookie_sha256'] === null
         && !$correction['anonymous_session_persisted'],
         'M13 multiupload_same_submitter_corrects_email: own controls email-only; form session only');
-    if ($mode === 'stock') {
+    if ($mode === 'stock' && !$coreFixed) {
         $expectedDiagnostics = [['level' => 'error', 'exception_chain' => [
             ['class' => \TYPO3\CMS\Form\Domain\Finishers\Exception\FinisherException::class,
                 'code' => 1754047320],
