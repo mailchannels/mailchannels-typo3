@@ -6,6 +6,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Form\Security\HashScope;
 
 $mode = getenv('TYPO3_TEST_CORE_DISPLAY_FIX') === '1' ? 'proposed-core-fix' : 'stock';
+// TYPO3 14.3.11 fixed stock multi-file email rendering (core issue #111257).
+$coreFixed = version_compare((new \TYPO3\CMS\Core\Information\Typo3Version())->getVersion(), '14.3.11', '>=');
 $pool = $container->get(ConnectionPool::class);
 $template = $pool->getConnectionForTable('sys_template');
 $beforeTemplate = $template->select(['uid', 'config'], 'sys_template',
@@ -42,11 +44,11 @@ if ($yaml['identifier'] !== 'frontendmultiuploadfixture'
 
 $authorities = [
     'typo3/cms-form/Classes/Domain/Model/FormElements/FileUpload.php'
-        => '62107935446b1e8c0da529117add132534a06ddfe62f22cd3723da985e630178',
+        => 'cbaf981946aae6f267cd72235cf458a68d74651d3ea34cf730337b2ca0c2f7d7',
     'typo3/cms-form/Classes/Mvc/Property/PropertyMappingConfiguration.php'
-        => '0751dd277294a26fb1166a4652f7ef176a8cfd5fa3207a1df7d32900ea1b31ca',
+        => '1801b8dd85f07354b53b8e81b2a8589e9f840f4c2d9c40a11737f3d5de5902e9',
     'typo3/cms-form/Classes/Mvc/Property/TypeConverter/UploadedFileReferenceConverter.php'
-        => 'c05e550007e3fbc86cb64c03cf965c9779afc36cf1c3a81ba230497c0455965a',
+        => '2b9d81523eb81226ba40ba816fbb521af748f6e2a8c5f1228db1f040b9fdbdd7',
     'typo3/cms-form/Classes/ViewHelpers/Form/UploadedResourceViewHelper.php'
         => '7239b26f35a736c87d0f45300b45d4c44f34fd333b133554171eb48869e5d976',
     'typo3/cms-form/Classes/ViewHelpers/RenderFormValueViewHelper.php'
@@ -257,7 +259,7 @@ try {
         && $correction['request_cookie_sha256'] === null
         && !$correction['anonymous_session_persisted'],
         'M13 multiupload_same_submitter_corrects_email: own controls email-only; form session only');
-    if ($mode === 'stock') {
+    if ($mode === 'stock' && !$coreFixed) {
         $expectedDiagnostics = [['level' => 'error', 'exception_chain' => [
             ['class' => \TYPO3\CMS\Form\Domain\Finishers\Exception\FinisherException::class,
                 'code' => 1754047320],
@@ -295,9 +297,22 @@ try {
             LIBXML_NOERROR | LIBXML_NOWARNING);
         $mailXpath = new DOMXPath($mailDom);
         $actualFields = [];
+        // Stock templates on a fixed core (14.3.11+) list each upload instead of joining them.
+        $listedUploads = $mode === 'stock' && $coreFixed;
+        if ($listedUploads) {
+            $expectedFields['Attachment'] = 'first.txt second.txt';
+        }
         foreach ($expectedFields as $label => $value) {
-            $bodiesExact = $bodiesExact
-                && count(array_keys($plainLines, $label . ': ' . $value, true)) === 1;
+            if ($listedUploads && $label === 'Attachment') {
+                $first = array_filter($plainLines,
+                    fn($line) => str_starts_with($line, 'Attachment:') && str_contains($line, 'first.txt'));
+                $second = array_filter($plainLines,
+                    fn($line) => str_contains($line, 'second.txt') && !str_contains($line, 'first.txt'));
+                $bodiesExact = $bodiesExact && count($first) === 1 && count($second) === 1;
+            } else {
+                $bodiesExact = $bodiesExact
+                    && count(array_keys($plainLines, $label . ': ' . $value, true)) === 1;
+            }
             $cells = $mailXpath->query('//tr[td[1][normalize-space(.)="' . $label . '"]]/td[2]');
             $actualFields[$label] = $cells->length === 1
                 ? preg_replace('/\s+/u', ' ', trim($cells->item(0)->textContent)) : null;

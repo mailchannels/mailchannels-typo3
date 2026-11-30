@@ -11,7 +11,7 @@ This project is supported by the MailChannels team on a best-effort basis. The b
 
 If you are a MailChannels customer and have a problem with the operation of the MailChannels service, you can get support at https://support.mailchannels.com/
 
-Current bounds:TYPO3 core14.3.10 and PHP8.4 only. These narrow package constraints
+Current bounds:TYPO3 core14.3.12 or a later 14.3 patch release (validated on 14.3.12) and PHP8.4 only. These narrow package constraints
 match the available fixtures, not a completed supported-version/deployment matrix.
 The package requires Composer-managed Guzzle8/PSR7v3 and Symfony7.4 dependencies.
 Classic mode installation and TYPO3's legacy metadata deprecation need review;
@@ -26,10 +26,7 @@ your TYPO3 site, including automatic listener registration, Fluid/body rendering
 form/backend mail, permissions, lifecycle, serialization and all required queues.
 The standalone fixture verifies full Composer-site boot, FluidEmail conversion,
 native reset tokens, form finishers, stock single-file templates, persisted FAL references, custom-template multi-file
-attachments, finisher chains and removal/recovery. Stock multi-file templates fail
-in TYPO3 14.3.10 (unchanged since 14.3.7) before API dispatch: the display value is a string but the native
-view helper marks the input as iterable. Opt-in template copies under
-Resources/Private/Frontend/Templates/Finishers/Email/ avoid this; see README.md.
+attachments, finisher chains and removal/recovery. Stock multi-file templates failed in TYPO3 14.3.7 to 14.3.10 before API dispatch; TYPO3 14.3.11 fixed this in core (issue #111257), and 0.1.2 requires 14.3.12 or later. The template copies under Resources/Private/Frontend/Templates/Finishers/Email/ are now unchanged stock copies kept for forms configured in 0.1.1; see README.md.
 A confirmation failure does not roll back an earlier accepted receiver email;
 rendering the chain again sends both emails again. Do not blindly replay submissions. A headless-Chromium form submission test is included (see README.md); queued sending is
 not supported. Direct-mode configuration needs protected server settings for the

@@ -25,11 +25,13 @@ $secondReference->setOriginalResource($factory->getFileReferenceObject((int)$db-
 $multiple=new \TYPO3\CMS\Extbase\Persistence\ObjectStorage();
 $multiple->attach($extbaseReference);$multiple->attach($secondReference);
 $patched=getenv('TYPO3_TEST_CORE_DISPLAY_FIX')==='1';
+// TYPO3 14.3.11 fixed stock multi-file email rendering (core issue #111257).
+$coreFixed=version_compare((new \TYPO3\CMS\Core\Information\Typo3Version())->getVersion(),'14.3.11','>=');
 $runtime['attachment']=$multiple;
 $subject->setOptions($stock);$context=new \TYPO3\CMS\Form\Domain\Finishers\FinisherContext($runtime,$request);
 $before=count($payloads);$subject->execute($context);
-if ($patched) {
-    check(!$context->isCancelled() && count($payloads)===$before+1,'proposed core fix lets stock multi-file finisher send once');
+if ($patched || $coreFixed) {
+    check(!$context->isCancelled() && count($payloads)===$before+1,$patched?'proposed core fix lets stock multi-file finisher send once':'fixed core (14.3.11+) lets stock multi-file finisher send once');
     $p=$payloads[$before];
     check(array_column($p['attachments'],'filename')===['fixture.txt','second.txt'] && array_map(fn($a)=>base64_decode($a['content'],true),$p['attachments'])===[$bytes,$secondBytes],'stock multi-file mail preserves both referenced filenames and binary contents');
 } else {
@@ -46,13 +48,13 @@ $coreFailure=false;
 try {$coreMail->getBody();} catch (\TYPO3Fluid\Fluid\Core\ViewHelper\InvalidArgumentValueException $e) {
     $coreFailure=str_contains($e->getMessage(),'"each"') && str_contains($e->getMessage(),'"string"');
 }
-if ($patched) {
+if ($patched || $coreFixed) {
     check(!$coreFailure && str_contains($coreMail->getTextBody(),'fixture.txt') && str_contains($coreMail->getTextBody(),'second.txt') && str_contains($coreMail->getHtmlBody(),'fixture.txt') && str_contains($coreMail->getHtmlBody(),'second.txt'),'proposed core fix renders both filenames in stock plain and HTML without transport');
 } else {
     check($coreFailure,'stock multi-file rendering fails in native Fluid without MailChannels transport');
 }
-// The extension's opt-in templates (stock 14.3.10 copies that render uploads as one value)
-// must make the failing stock multi-file case work in both modes, as integrators configure them.
+// The extension's template copies (unchanged 14.3.12 stock since 0.1.2) must keep forms
+// configured with them in 0.1.1 sending multi-file mail.
 $compat=array_replace($stock,['templateRootPaths'=>$stock['templateRootPaths']+[20=>'EXT:mailchannels_email_api/Resources/Private/Frontend/Templates/Finishers/Email/']]);
 $subject->setOptions($compat);$context=new \TYPO3\CMS\Form\Domain\Finishers\FinisherContext($runtime,$request);
 $before=count($payloads);$subject->execute($context);
