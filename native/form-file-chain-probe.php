@@ -53,8 +53,8 @@ if ($patched || $coreFixed) {
 } else {
     check($coreFailure,'stock multi-file rendering fails in native Fluid without MailChannels transport');
 }
-// The extension's opt-in templates (stock 14.3.10 copies that render uploads as one value)
-// must make the failing stock multi-file case work in both modes, as integrators configure them.
+// The extension's template copies (unchanged 14.3.12 stock since 0.1.2) must keep forms
+// configured with them in 0.1.1 sending multi-file mail.
 $compat=array_replace($stock,['templateRootPaths'=>$stock['templateRootPaths']+[20=>'EXT:mailchannels_email_api/Resources/Private/Frontend/Templates/Finishers/Email/']]);
 $subject->setOptions($compat);$context=new \TYPO3\CMS\Form\Domain\Finishers\FinisherContext($runtime,$request);
 $before=count($payloads);$subject->execute($context);

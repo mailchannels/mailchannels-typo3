@@ -59,19 +59,21 @@ server's loopback network) through the stock multiple-upload form, using the ext
 opt-in email templates on stock core. It submits a Unicode name, an invalid email and two
 files, checks the native alert and that nothing is sent, then corrects the email and checks
 that exactly one message is sent with both attachments byte for byte and both filenames in
-the plain and HTML bodies. Without the opt-in templates the same test fails on stock core.
+the plain and HTML bodies. On TYPO3 14.3.10 the same test failed without the opt-in templates;
+TYPO3 14.3.11 fixed the core bug, so 0.1.2 requires 14.3.12 or later and the test passes either way.
 
 ## Native form compatibility
 
-TYPO3 14.3.10 stock mail templates (unchanged since 14.3.7) fail when a FileUpload value is an ObjectStorage:
-the core display resolver returns a string while the view helper marks the original
-value as iterable. Fluid then rejects the `f:for` input before any API request. The
-native suite reproduces this directly in Fluid without the MailChannels transport.
-The bug is in core and affects every mail transport.
+TYPO3 14.3.7 to 14.3.10 stock mail templates failed when a FileUpload value was an ObjectStorage
+(several files): the core display resolver returned a string while the view helper marked the
+value as iterable, so Fluid rejected the `f:for` input before any API request. TYPO3 14.3.11
+fixed this in core (issue #111257, "Render multiple file uploads in form email finishers"),
+and 0.1.2 requires TYPO3 14.3.12 or later, so stock templates now send multi-file mail.
 
-The extension ships opt-in copies of the 14.3.10 stock email templates that render an
-upload field as one value, so several files no longer break the mail. Everything else in
-them is unchanged. Add the path to each email finisher in your form definition:
+0.1.1 shipped opt-in template copies that worked around the bug. On a fixed core that
+workaround breaks multi-file mail, so in 0.1.2 the copies under
+`Resources/Private/Frontend/Templates/Finishers/Email/` are unchanged TYPO3 14.3.12 stock
+templates. Forms that still point at them keep working; you can remove this setting:
 
 ```yaml
 finishers:
@@ -81,12 +83,8 @@ finishers:
         20: 'EXT:mailchannels_email_api/Resources/Private/Frontend/Templates/Finishers/Email/'
 ```
 
-Use the same option for `EmailToSender`, or set it once for all forms in your form setup
-under `prototypes.standard.finishersDefinition.<Finisher>.options.templateRootPaths`.
-Installing the extension does not change any form by itself. The native suite checks that
-these templates send stock multi-file mail once with both filenames, exact attachment bytes
-and unchanged list and scalar fields, with and without the proposed core patch. Remove the
-path once a TYPO3 release fixes the core bug.
+The native suite checks that stock and shipped templates send multi-file mail once with both
+filenames, exact attachment bytes and unchanged list and scalar fields.
 
 A proposed core patch is available in [native/core-display-fix](native/core-display-fix/README.txt).
 Run `python native/run.py --test-core-display-fix` to compare it in a separate disposable
