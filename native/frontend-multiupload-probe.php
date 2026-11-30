@@ -297,9 +297,22 @@ try {
             LIBXML_NOERROR | LIBXML_NOWARNING);
         $mailXpath = new DOMXPath($mailDom);
         $actualFields = [];
+        // Stock templates on a fixed core (14.3.11+) list each upload instead of joining them.
+        $listedUploads = $mode === 'stock' && $coreFixed;
+        if ($listedUploads) {
+            $expectedFields['Attachment'] = 'first.txt second.txt';
+        }
         foreach ($expectedFields as $label => $value) {
-            $bodiesExact = $bodiesExact
-                && count(array_keys($plainLines, $label . ': ' . $value, true)) === 1;
+            if ($listedUploads && $label === 'Attachment') {
+                $first = array_filter($plainLines,
+                    fn($line) => str_starts_with($line, 'Attachment:') && str_contains($line, 'first.txt'));
+                $second = array_filter($plainLines,
+                    fn($line) => str_contains($line, 'second.txt') && !str_contains($line, 'first.txt'));
+                $bodiesExact = $bodiesExact && count($first) === 1 && count($second) === 1;
+            } else {
+                $bodiesExact = $bodiesExact
+                    && count(array_keys($plainLines, $label . ': ' . $value, true)) === 1;
+            }
             $cells = $mailXpath->query('//tr[td[1][normalize-space(.)="' . $label . '"]]/td[2]');
             $actualFields[$label] = $cells->length === 1
                 ? preg_replace('/\s+/u', ' ', trim($cells->item(0)->textContent)) : null;
