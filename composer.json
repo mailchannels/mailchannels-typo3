@@ -24,6 +24,9 @@
     }
   },
   "support": {
-    "issues": "https://github.com/mailchannels/mailchannels-typo3/issues"
-  }
+    "issues": "https://github.com/mailchannels/mailchannels-typo3/issues",
+    "source": "https://github.com/mailchannels/mailchannels-typo3",
+    "docs": "https://docs.mailchannels.com/email-api/overview"
+  },
+  "homepage": "https://docs.mailchannels.com/email-api/overview"
 }
